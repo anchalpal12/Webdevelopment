@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple To‑Do App</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --accent:#2b7a78;
+      --muted:#7d8a93;
+      --danger:#e04b4b;
+      --radius:12px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg),#eef3f7);
+      display:flex;align-items:center;justify-content:center;padding:32px;
+    }
+    .app{
+      width:100%;max-width:720px;background:var(--card);border-radius:var(--radius);
+      box-shadow:0 10px 30px rgba(18,38,63,0.08);padding:22px;overflow:hidden;
+    }
+    header{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+    header h1{font-size:20px;margin:0}
+    header p{margin:0;color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:8px;margin-bottom:16px}
+    .controls input[type="text"]{
+      flex:1;padding:10px 12px;border-radius:10px;border:1px solid #e6eef2;font-size:15px;
+    }
+    .controls button{
+      background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600;
+    }
+    .controls button:active{transform:translateY(1px)}
+
+    .stats{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:12px}
+    .filters{margin-left:auto;display:flex;gap:8px}
+    .filters button{background:transparent;border:1px solid transparent;padding:6px 8px;border-radius:8px;cursor:pointer}
+    .filters button.active{border-color:#e6eef2;background:#f6fbfb}
+
+    ul.todo-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    li.todo{
+      display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid #f0f4f6;background:#fff;
+    }
+    .todo input[type="checkbox"]{width:18px;height:18px}
+    .todo .text{flex:1;font-size:15px}
+    .todo .text.completed{color:var(--muted);text-decoration:line-through;opacity:0.8}
+    .todo .actions{display:flex;gap:8px}
+    .todo .actions button{background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px}
+    .todo .actions button.delete{color:var(--danger);font-weight:700}
+    .empty{padding:18px;text-align:center;color:var(--muted)}
+
+    footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--muted);font-size:13px}
+
+    @media (max-width:480px){
+      .controls input[type="text"]{font-size:14px}
+      header h1{font-size:17px}
+    }
+  </style>
+</head>
+<body>
+  <main class="app" role="application" aria-labelledby="app-title">
+    <header>
+      <div style="display:flex;flex-direction:column">
+        <h1 id="app-title">Simple To‑Do</h1>
+        <p>Quick, local, and private — your tasks are stored in your browser.</p>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Add task">
+      <input id="newTask" type="text" placeholder="Add a new task and press Enter" aria-label="New task" />
+      <button id="addBtn" aria-label="Add task">Add</button>
+    </section>
+
+    <div class="stats">
+      <div id="counts">0 tasks • 0 completed</div>
+      <div class="filters" role="tablist" aria-label="Filters">
+        <button data-filter="all" class="active">All</button>
+        <button data-filter="active">Active</button>
+        <button data-filter="completed">Completed</button>
+      </div>
+    </div>
+
+    <ul id="todoList" class="todo-list" aria-live="polite"></ul>
+
+    <div id="empty" class="empty" hidden>You're all caught up 🎉</div>
+
+    <footer>
+      <div id="leftCount">0 items</div>
+      <div>
+        <button id="clearCompleted" style="border:0;background:transparent;color:var(--danger);cursor:pointer">Clear completed</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Simple To-Do App using localStorage
+    (function(){
+      const STORAGE_KEY = 'simple_todo_tasks_v1';
+
+      // DOM
+      const newTaskInput = document.getElementById('newTask');
+      const addBtn = document.getElementById('addBtn');
+      const todoList = document.getElementById('todoList');
+      const counts = document.getElementById('counts');
+      const leftCount = document.getElementById('leftCount');
+      const emptyMessage = document.getElementById('empty');
+      const clearCompletedBtn = document.getElementById('clearCompleted');
+      const filterButtons = document.querySelectorAll('.filters button');
+
+      let tasks = []; // {id, text, completed, created}
+      let filter = 'all';
+
+      // Utilities
+      const uid = ()=> Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+      function save(){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      }
+      function load(){
+        try{
+          const raw = localStorage.getItem(STORAGE_KEY);
+          tasks = raw ? JSON.parse(raw) : [];
+        }catch(e){ tasks = [] }
+      }
+
+      // Render
+      function render(){
+        // filtered
+        const visible = tasks.filter(t => {
+          if(filter === 'all') return true;
+          if(filter === 'active') return !t.completed;
+          if(filter === 'completed') return t.completed;
+        });
+
+        todoList.innerHTML = '';
+        if(visible.length === 0){
+          emptyMessage.hidden = tasks.length > 0; // show "empty" only when there are zero visible tasks AND no tasks at all
+        } else {
+          emptyMessage.hidden = true;
+        }
+
+        for(const t of visible){
+          const li = document.createElement('li');
+          li.className = 'todo';
+          li.setAttribute('data-id', t.id);
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = !!t.completed;
+          checkbox.setAttribute('aria-label', 'Mark task completed');
+
+          const span = document.createElement('div');
+          span.className = 'text' + (t.completed ? ' completed' : '');
+          span.textContent = t.text;
+          span.setAttribute('tabindex', '0');
+
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'delete';
+          deleteBtn.setAttribute('aria-label', 'Delete task');
+          deleteBtn.textContent = '✕';
+
+          // assemble
+          li.appendChild(checkbox);
+          li.appendChild(span);
+          actions.appendChild(deleteBtn);
+          li.appendChild(actions);
+
+          todoList.appendChild(li);
+        }
+
+        // counts
+        const total = tasks.length;
+        const completed = tasks.filter(t=>t.completed).length;
+        const remaining = total - completed;
+        counts.textContent = `${total} tasks • ${completed} completed`;
+        leftCount.textContent = `${remaining} item${remaining !== 1 ? 's' : ''} left`;
+
+        // save
+        save();
+      }
+
+      // Actions
+      function addTask(text){
+        const trimmed = (text || '').trim();
+        if(!trimmed) return;
+        tasks.unshift({id:uid(), text:trimmed, completed:false, created:Date.now()});
+        newTaskInput.value = '';
+        render();
+      }
+
+      function toggleTask(id, completed){
+        const t = tasks.find(x=>x.id===id); if(!t) return;
+        t.completed = !!completed;
+        render();
+      }
+
+      function removeTask(id){
+        tasks = tasks.filter(x=>x.id!==id);
+        render();
+      }
+
+      function clearCompleted(){
+        tasks = tasks.filter(x=>!x.completed);
+        render();
+      }
+
+      function applyFilter(f){
+        filter = f;
+        filterButtons.forEach(b=>b.classList.toggle('active', b.dataset.filter===f));
+        render();
+      }
+
+      // Events
+      addBtn.addEventListener('click', ()=> addTask(newTaskInput.value));
+
+      newTaskInput.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){
+          addTask(newTaskInput.value);
+        }
+      });
+
+      // event delegation for list (checkbox & delete)
+      todoList.addEventListener('click', (e)=>{
+        const li = e.target.closest('li.todo'); if(!li) return;
+        const id = li.dataset.id;
+
+        if(e.target.matches('input[type="checkbox"]')){
+          toggleTask(id, e.target.checked);
+        }
+        if(e.target.matches('button.delete')){
+          // optional: confirm
+          if(confirm('Delete this task?')) removeTask(id);
+        }
+      });
+
+      // allow checking by pressing Enter on the text node
+      todoList.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){
+          const li = e.target.closest('li.todo'); if(!li) return;
+          const id = li.dataset.id;
+          const checkbox = li.querySelector('input[type="checkbox"]');
+          checkbox.checked = !checkbox.checked;
+          toggleTask(id, checkbox.checked);
+        }
+      });
+
+      clearCompletedBtn.addEventListener('click', ()=>{
+        if(confirm('Remove all completed tasks?')) clearCompleted();
+      });
+
+      filterButtons.forEach(b => b.addEventListener('click', ()=> applyFilter(b.dataset.filter)));
+
+      // init
+      load();
+      render();
+
+      // expose for debugging (optional)
+      window.__todo = {get:()=>tasks, save, load};
+    })();
+  </script>
+</body>
+</html>

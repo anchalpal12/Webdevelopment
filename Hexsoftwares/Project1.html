@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Name — Portfolio</title>
+  <meta name="description" content="Personal portfolio: bio, skills, experience, contact." />
+
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#6ee7b7;
+      --accent-2:#60a5fa;
+      --glass: rgba(255,255,255,0.04);
+      --radius:14px;
+      --max-width:1000px;
+      --container-padding:24px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: dark;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#071025 0%, var(--bg) 100%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:40px 16px;
+      display:flex;
+      justify-content:center;
+      font-size:16px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+      border-radius:18px;
+      padding:calc(var(--container-padding));
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      backdrop-filter: blur(6px);
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+
+    .brand{
+      display:flex;align-items:center;gap:14px
+    }
+
+    .avatar{
+      width:68px;height:68px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,0.06);
+      display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      font-weight:700;color:#011; font-size:20px
+    }
+
+    .name{
+      font-size:1.15rem;font-weight:700;line-height:1
+    }
+    .title{color:var(--muted);font-size:0.95rem}
+
+    nav{display:flex;gap:10px}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px}
+    nav a:hover{background:var(--glass);color:var(--accent-2)}
+
+    .layout{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:20px;
+    }
+
+    /* Left column */
+    .left{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;padding:18px;min-height:240px;border:1px solid rgba(255,255,255,0.03)
+    }
+
+    .bio{
+      margin-bottom:14px
+    }
+    .bio p{color:var(--muted);margin:0}
+
+    .contact-list{display:grid;gap:8px;margin-top:12px}
+    .contact-item{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:0.95rem}
+    .contact-item svg{opacity:0.9}
+
+    .skills{margin-top:14px}
+    .skill{margin-bottom:12px}
+    .skill .meta{display:flex;justify-content:space-between;font-size:0.9rem;color:var(--muted);margin-bottom:6px}
+    .bar{background:rgba(255,255,255,0.05);border-radius:999px;height:10px;overflow:hidden}
+    .bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+
+    /* right column */
+    .right{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+
+    .section{margin-bottom:18px}
+    .section h2{margin:0 0 12px 0;font-size:1.05rem}
+
+    .experience{display:grid;gap:12px}
+    .exp-card{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border:1px solid rgba(255,255,255,0.02)}
+    .exp-card h3{margin:0;font-size:1rem}
+    .exp-card .meta{color:var(--muted);font-size:0.9rem;margin-bottom:8px}
+    .exp-card p{margin:6px 0 0 0;color:var(--muted);font-size:0.95rem}
+
+    /* contact form */
+    form.contact{display:grid;gap:10px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    input,textarea{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px;border-radius:8px;color:inherit;font-size:0.95rem}
+    textarea{min-height:100px;resize:vertical}
+    button{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:10px 12px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    button:active{transform:translateY(1px)}
+
+    footer{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.02);color:var(--muted);font-size:0.9rem;margin-top:8px}
+
+    /* small screens */
+    @media (max-width:880px){
+      .layout{grid-template-columns:1fr;}
+      .avatar{width:56px;height:56px}
+      header{flex-direction:column;align-items:flex-start;gap:10px}
+      nav{order:2}
+    }
+
+    /* utility */
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);color:var(--muted);font-size:0.9rem}
+
+  </style>
+</head>
+<body>
+  <div class="wrap" id="top">
+    <header>
+      <div class="brand">
+        <div class="avatar">AD</div>
+        <div>
+          <div class="name">Anchal Devi</div>
+          <div class="title">Frontend Developer • UI Enthusiast</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside class="left" aria-labelledby="about">
+        <section class="bio" id="about">
+          <h2 style="margin:0 0 8px 0">Bio</h2>
+          <p>Hello — I'm <strong>Anchal</strong>, a Web developer focused on building accessible and responsive user interfaces. I love turning complex problems into elegant, user-friendly experiences.</p>
+        </section>
+
+        <section class="skills" id="skills">
+          <h2 style="margin:0 0 10px 0">Skills</h2>
+
+          <div class="skill">
+            <div class="meta"><span>HTML &amp; CSS</span><span>90%</span></div>
+            <div class="bar"><i style="width:90%"></i></div>
+          </div>
+
+          <div class="skill">
+            <div class="meta"><span>JavaScript</span><span>80%</span></div>
+            <div class="bar"><i style="width:80%"></i></div>
+          </div>
+
+          <div class="skill">
+            <div class="meta"><span>React</span><span>75%</span></div>
+            <div class="bar"><i style="width:75%"></i></div>
+          </div>
+
+          <div class="skill">
+            <div class="meta"><span>UI / UX</span><span>70%</span></div>
+            <div class="bar"><i style="width:70%"></i></div>
+          </div>
+
+          <div style="margin-top:10px"><span class="pill">Available for freelancing</span></div>
+        </section>
+
+        <section class="contact-list">
+          <div style="margin-top:14px" class="contact-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 6.5C3.9 4.1 6.7 2.5 9.8 2.5c1.5 0 2.9.3 4.2.9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Location: Mohali</span></div>
+          <div class="contact-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 10v6a2 2 0 0 1-2 2h-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 6v6a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Email: <a href="mailto:youremail@example.com" style="color:var(--accent);text-decoration:none">anchalpal138@gmail.com</a></span></div>
+          <div class="contact-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.5 8.5 0 0 1-7.6-4.7A8.38 8.38 0 0 1 3 11.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 3.5v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Phone: +91 89300 16260</span></div>
+        </section>
+      </aside>
+
+      <main class="right">
+        <section class="section">
+          <h2>About me</h2>
+          <p style="color:var(--muted);margin-top:6px">I build well-structured, accessible frontends using modern web technologies. I enjoy collaborating with designers and backend engineers to ship great products. When I'm not coding I like to sketch UI concepts and learn new animation techniques.</p>
+        </section>
+
+        <section class="section" id="experience">
+          <h2>Experience</h2>
+          <div class="experience">
+            <article class="exp-card">
+              <h3>Frontend Developer </h3>
+              <div class="meta">Jun 2025 — Sep 2025</div>
+              <p>Worked on component libraries, improved performance, and built responsive UIs using React and plain JS. Partnered with designers to implement pixel-perfect layouts.</p>
+            </article>
+
+            <article class="exp-card">
+              <h3>Web Developer</h3>
+              <div class="meta">Jan 2025 - Jun 2025</div>
+              <p>Built marketing landing pages, implemented animations and interactive elements, and optimized bundle size for faster load times.</p>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- <section class="section" id="projects">
+          <h2>Selected Projects</h2>
+          <p style="color:var(--muted);margin-top:6px">Ecommerce Website </p>
+        </section> -->
+
+        <section class="section" id="contact">
+          <h2>Contact</h2>
+          <form class="contact" onsubmit="return sendMail(event)">
+            <div class="row">
+              <input aria-label="Your name" id="name" placeholder="Your name" required />
+              <input aria-label="Your email" id="email" type="email" placeholder="you@example.com" required />
+            </div>
+            <input aria-label="Subject" id="subject" placeholder="Subject" />
+            <textarea aria-label="Message" id="message" placeholder="Write your message..." required></textarea>
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between">
+              <div style="color:var(--muted);font-size:0.9rem">Or email me at <a href="mailto:anchalpal138@gmail.com" style="color:var(--accent)">anchalpal138@gmail.com</a></div>
+              <button type="submit">Send message</button>
+            </div>
+          </form>
+        </section>
+
+        <footer>
+          <div>© <span id="year"></span> Anchal Devi</div>
+          <div style="display:flex;gap:8px">
+            <a href="#top" class="pill">Back to top</a>
+            <a href="#contact" class="pill">Hire me</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // simple mailto submission helper
+    function sendMail(e){
+      e.preventDefault();
+      const name = encodeURIComponent(document.getElementById('name').value.trim());
+      const email = encodeURIComponent(document.getElementById('email').value.trim());
+      const subject = encodeURIComponent(document.getElementById('subject').value.trim() || 'Hello');
+      const message = encodeURIComponent(document.getElementById('message').value.trim() + '\n\nFrom: ' + name + ' (' + email + ')');
+
+      const mailto = `mailto:anchalpal138@gmail.com?subject=${subject}&body=${message}`;
+      // open mail client
+      window.location.href = mailto;
+      return false;
+    }
+  </script>
+</body>
+</html>
